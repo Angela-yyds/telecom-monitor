@@ -38,4 +38,6 @@ jobs:
           echo "✅ 配置文件已生成"
 
       - name: 运行套餐监控
+        env:
+          TELECOM_BALANCE_WARN: ${{ secrets.TELECOM_BALANCE_WARN || '5' }}
         run: python telecom_monitor.py

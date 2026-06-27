@@ -31,6 +31,7 @@ NOTIFYS = []
 CONFIG_PATH = sys.argv[1] if len(sys.argv) > 1 else "telecom_config.json"
 TELECOM_FLUX_PACKAGE = os.environ.get("TELECOM_FLUX_PACKAGE", "true").lower() != "false"
 TELECOM_ONLY_WARN = os.environ.get("TELECOM_ONLY_WARN", "false").lower() == "true"
+TELECOM_BALANCE_WARN = float(os.environ.get("TELECOM_BALANCE_WARN", "5"))
 
 
 # 发送通知消息
@@ -224,7 +225,12 @@ def main():
     # 通知
     if NOTIFYS:
         print(f"===============推送通知===============")
-        if TELECOM_ONLY_WARN and status_icon == "🟢":
+        balance = round(summary["balance"] / 100, 2)
+        # 余额低于阈值才推送
+        if TELECOM_BALANCE_WARN > 0 and balance >= TELECOM_BALANCE_WARN:
+            print(f"余额 {balance} 元 >= 阈值 {TELECOM_BALANCE_WARN} 元，跳过通知")
+            print()
+        elif TELECOM_ONLY_WARN and status_icon == "🟢":
             print("流量使用在均匀范围内，跳过通知")
             print()
         else:
