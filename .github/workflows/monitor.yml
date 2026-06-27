@@ -1,0 +1,41 @@
+name: 电信套餐监控
+
+on:
+  schedule:
+    # 北京时间 8:00 和 20:00（UTC 0:00 和 12:00）
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:  # 支持手动触发测试
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 生成配置文件
+        run: |
+          cat > telecom_config.json << 'EOF'
+          {
+            "user": {
+              "phonenum": "${{ secrets.TELECOM_PHONE }}",
+              "password": "${{ secrets.TELECOM_PASSWORD }}"
+            },
+            "push_config": {
+              "QYWX_KEY": "${{ secrets.QYWX_KEY }}"
+            }
+          }
+          EOF
+          echo "✅ 配置文件已生成"
+
+      - name: 运行套餐监控
+        run: python telecom_monitor.py
